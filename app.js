@@ -16,7 +16,7 @@ const BUILTIN_VOICES = [
   { id: 'chime-dew', name: 'نغمة ندى هادئة', desc: 'نغمتان صافيتان تشبهان السكينة الصباحية' },
   { id: 'chime-warm', name: 'رنين دافئ', desc: 'تآلف صوتي لطيف وهادئ للتنبيه بدون إزعاج' },
   { id: 'chime-bell', name: 'جرس السكينة', desc: 'رنّة خافتة متدرجة مثالية للعمل أو الدراسة' },
-  { id: 'tts-ar', name: 'نطق «صلِّ على محمد» (صوت الجهاز)', desc: 'يستخدم صوت القارئ العربي المتاح على جهازك' }
+  { id: 'tts-ar', name: 'نطق «صلِّ على محمد» (صوت الجهاز) — بديل', desc: 'صوت الجهاز الآلي، استخدمه لو مش عايز تسجيل حقيقي' }
 ];
 
 /* أصوات القراء والمنشدين — مقاطع قصيرة (٣–٨ ثوانٍ) تُشغَّل مع التذكير */
@@ -30,7 +30,14 @@ const RECITER_VOICES = [
   { id: 'rec-ajamy', name: 'الشيخ أحمد العجمي', desc: '﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ﴾ — ٥ ثوانٍ', file: 'audio/voices/09-ajamy.mp3' },
   { id: 'rec-abkar', name: 'الشيخ إدريس أبكر', desc: '﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ﴾ — ٦ ثوانٍ', file: 'audio/voices/10-abkar.mp3' }
 ];
-const ALL_NAMED_VOICES = RECITER_VOICES.concat(BUILTIN_VOICES);
+/* صوت الصلاة على النبي ﷺ — آية الأحزاب ٥٦ بصوت المنشاوي (تسجيل حقيقي، مش TTS) */
+const SALAWAT_VOICE = {
+  id: 'salawat-minshawi',
+  name: 'الصلاة على النبي ﷺ — المنشاوي',
+  desc: '﴿إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ﴾ — ١٨ ثانية',
+  file: 'audio/voices/11-salawat-minshawi.mp3'
+};
+const ALL_NAMED_VOICES = [SALAWAT_VOICE].concat(RECITER_VOICES, BUILTIN_VOICES);
 
 /* أي أذكار لها تسجيل صوتي فعلي لكل صوت (تُحدَّث مع إضافة الملفات في audio/dhikr/<voiceId>/) */
 const DHIKR_AUDIO_INDEX = {
@@ -374,7 +381,7 @@ function defaultState() {
     quietEnabled: true,
     quietStart: '23:30',
     quietEnd: '05:30',
-    selectedVoiceId: 'rec-minshawi',
+    selectedVoiceId: 'salawat-minshawi',
     dhikrVoice: 'rec-minshawi', // مجلد أصوات الأذكار (audio/dhikr/<voiceId>/)
     volume: 0.75,
     tasbihSound: true,
@@ -559,6 +566,10 @@ function playTapTick() {
 }
 
 function playVoiceById(voiceId) {
+  if (voiceId === SALAWAT_VOICE.id) {
+    playAudioFile(SALAWAT_VOICE.file);
+    return;
+  }
   const reciter = RECITER_VOICES.find((v) => v.id === voiceId);
   if (reciter) {
     playAudioFile(reciter.file);
@@ -734,7 +745,7 @@ function updateStatsUI() {
 function updateActiveVoiceChip() {
   const custom = customVoices.find((v) => v.id === state.selectedVoiceId);
   const named = ALL_NAMED_VOICES.find((v) => v.id === state.selectedVoiceId);
-  const label = custom ? custom.name : (named ? named.name : 'الشيخ محمد صديق المنشاوي');
+  const label = custom ? custom.name : (named ? named.name : SALAWAT_VOICE.name);
   document.getElementById('active-voice-label').textContent = label;
 }
 
@@ -1015,6 +1026,22 @@ function updateTasbihUI() {
 
 /* ---------- Voices Rendering ---------- */
 function renderVoices() {
+  const salawatEl = document.getElementById('salawat-voice-list');
+  if (salawatEl) {
+    const v = SALAWAT_VOICE;
+    salawatEl.innerHTML = `
+    <div class="voice-item ${state.selectedVoiceId === v.id ? 'selected' : ''}">
+      <div class="voice-info" data-pick-voice="${v.id}">
+        <p class="voice-name">${escapeHtml(v.name)}</p>
+        <p class="voice-desc">${escapeHtml(v.desc)}</p>
+      </div>
+      <div class="voice-btns">
+        <button class="subtle-btn" data-preview-voice="${v.id}" type="button">سماع</button>
+        <button class="subtle-btn ${state.selectedVoiceId === v.id ? 'primary' : ''}" data-pick-voice="${v.id}" type="button">${state.selectedVoiceId === v.id ? 'مُختار ✓' : 'اختيار'}</button>
+      </div>
+    </div>`;
+  }
+
   const reciterEl = document.getElementById('reciter-voices-list');
   if (reciterEl) {
     reciterEl.innerHTML = RECITER_VOICES.map((v) => `
@@ -1156,6 +1183,7 @@ function bindEvents() {
 
   // Hero Salawat
   document.getElementById('salawat-now-btn').addEventListener('click', () => {
+    playAudioFile(SALAWAT_VOICE.file);
     state.stats.salawatToday += 1;
     state.stats.adhkarToday += 1;
     salawatSecondsLeft = Math.max(1, state.salawatMinutes) * 60;
@@ -1340,7 +1368,7 @@ function bindEvents() {
       if (window.AndroidBridge && typeof window.AndroidBridge.deleteCustomAudio === 'function') {
         try { window.AndroidBridge.deleteCustomAudio(id); } catch {}
       }
-      if (state.selectedVoiceId === id) state.selectedVoiceId = 'rec-minshawi';
+      if (state.selectedVoiceId === id) state.selectedVoiceId = SALAWAT_VOICE.id;
       customVoices = customVoices.filter((v) => v.id !== id);
       saveState();
       renderVoices();

@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="emerald">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="تطبيق هادئ وبدون إعلانات للتذكير بالصلاة على النبي محمد ﷺ والأذكار اليومية وأدعية الصباح والمساء والنوم." />
+  <meta name="theme-color" content="#0F5C4C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="صلِّ عليه" />
+  <title>صلِّ عليه ﷺ — ذكر وسكينة</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Toast Stack -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <h1 class="brand-title">صلِّ عليه ﷺ</h1>
+        <p id="greeting-text" class="brand-sub">ذكر وسكينة • بدون إعلانات</p>
+      </div>
+      <div class="header-actions">
+        <button id="theme-cycle-btn" class="icon-btn" title="تغيير المظهر" aria-label="تغيير المظهر">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+        <button id="pause-toggle-btn" class="icon-btn" title="إيقاف مؤقت للتذكيرات" aria-label="إيقاف مؤقت للتذكيرات">
+          <svg id="pause-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="4" width="4" height="16" rx="1"/>
+            <rect x="14" y="4" width="4" height="16" rx="1"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Status Banner (Paused / Quiet Hours) -->
+      <div id="status-banner" class="status-banner">
+        <span id="status-banner-text">التذكيرات متوقفة مؤقتاً</span>
+        <button id="resume-banner-btn" type="button">تشغيل الآن</button>
+      </div>
+
+      <!-- TAB 1: HOME -->
+      <section id="tab-home" class="tab-panel active" aria-label="الرئيسية">
+        <!-- Hero Salawat Reminder Card -->
+        <article class="hero-card">
+          <svg class="hero-ornament" viewBox="0 0 160 160" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="30" y="30" width="100" height="100" rx="10"/>
+            <rect x="30" y="30" width="100" height="100" rx="10" transform="rotate(45 80 80)"/>
+            <circle cx="80" cy="80" r="32"/>
+          </svg>
+
+          <div class="hero-top">
+            <span class="hero-label">تذكير الصلاة على النبي ﷺ</span>
+            <button id="active-voice-chip" class="voice-chip" type="button">
+              <span id="active-voice-label">الصلاة على النبي ﷺ — المنشاوي</span>
+            </button>
+          </div>
+
+          <p class="hero-verse">اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ</p>
+
+          <div class="hero-timer-row">
+            <div class="timer-ring-wrap">
+              <svg viewBox="0 0 110 110">
+                <circle class="ring-track" cx="55" cy="55" r="46" />
+                <circle id="salawat-ring" class="ring-progress" cx="55" cy="55" r="46" stroke-dasharray="289.03" stroke-dashoffset="0" />
+              </svg>
+              <div class="timer-center">
+                <span id="salawat-countdown" class="timer-digits">10:00</span>
+                <span class="timer-caption">للتذكير القادم</span>
+              </div>
+            </div>
+
+            <div class="hero-cta-col">
+              <button id="salawat-now-btn" class="btn-hero" type="button">صلِّ الآن ﷺ</button>
+              <button id="salawat-test-sound-btn" class="btn-hero-secondary" type="button">سماع النغمة</button>
+            </div>
+          </div>
+
+          <div class="interval-pills" role="group" aria-label="اختيار المدة بين التذكيرات">
+            <button class="pill-btn" data-salawat-min="5" type="button">كل 5 د</button>
+            <button class="pill-btn active" data-salawat-min="10" type="button">كل 10 د</button>
+            <button class="pill-btn" data-salawat-min="15" type="button">كل 15 د</button>
+            <button class="pill-btn" data-salawat-min="30" type="button">كل 30 د</button>
+            <button id="custom-interval-pill" class="pill-btn" type="button">مخصص</button>
+          </div>
+        </article>
+
+        <!-- Daily Stats -->
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div id="stat-salawat" class="stat-value">0</div>
+            <div class="stat-label">صلاة على النبي اليوم</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-adhkar" class="stat-value">0</div>
+            <div class="stat-label">ذكر وتسبيح اليوم</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-streak" class="stat-value">1</div>
+            <div class="stat-label">أيام متواصلة</div>
+          </div>
+        </div>
+
+        <!-- Every-Minute Rotating Dhikr Card -->
+        <article class="card">
+          <div class="card-header-row">
+            <h2 class="card-title">الذكر المتكرر</h2>
+            <span id="rotating-timer-badge" class="card-meta">كل دقيقة • 01:00</span>
+          </div>
+          <p id="rotating-dhikr-text" class="rotating-text">اللَّهُمَّ اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ وَالْمُسْلِمِينَ وَالْمُسْلِمَاتِ الأَحْيَاءِ مِنْهُمْ وَالأَمْوَاتِ يَوْمَ يَقُومُ الْحِسَابُ</p>
+          <div class="rotating-progress">
+            <div id="rotating-progress-fill" class="rotating-progress-fill" style="width: 100%"></div>
+          </div>
+          <div class="rotating-controls">
+            <div style="display:flex; gap:6px;">
+              <button id="rotating-next-btn" class="subtle-btn" type="button">الذكر التالي</button>
+              <button id="rotating-amen-btn" class="subtle-btn primary" type="button">رددتُ الذكر ✓</button>
+            </div>
+            <button id="rotating-add-btn" class="subtle-btn" type="button">+ إضافة ذكر</button>
+          </div>
+        </article>
+
+        <!-- Scheduled Adhkar Shortcuts -->
+        <div class="card-header-row" style="margin: 14px 2px 10px;">
+          <h2 class="card-title">أذكار اليوم في مواعيدها</h2>
+          <span class="card-meta">اضغط للقراءة</span>
+        </div>
+        <div class="shortcuts-grid">
+          <button class="shortcut-card" data-jump-cat="morning" type="button">
+            <span class="shortcut-icon" aria-hidden="true">☀️</span>
+            <span class="shortcut-title">الصباح</span>
+            <span id="shortcut-morning-time" class="shortcut-time">06:00</span>
+          </button>
+          <button class="shortcut-card" data-jump-cat="evening" type="button">
+            <span class="shortcut-icon" aria-hidden="true">🌆</span>
+            <span class="shortcut-title">المساء</span>
+            <span id="shortcut-evening-time" class="shortcut-time">17:00</span>
+          </button>
+          <button class="shortcut-card" data-jump-cat="sleep" type="button">
+            <span class="shortcut-icon" aria-hidden="true">🌙</span>
+            <span class="shortcut-title">قبل النوم</span>
+            <span id="shortcut-sleep-time" class="shortcut-time">22:30</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 2: ADHKAR -->
+      <section id="tab-adhkar" class="tab-panel" aria-label="الأذكار والأدعية">
+        <div class="adhkar-toolbar">
+          <h2 class="section-heading">الأذكار والأدعية</h2>
+          <button id="open-add-dhikr-btn" class="subtle-btn primary" type="button">+ إضافة ذكر</button>
+        </div>
+
+        <div class="cat-strip" role="tablist" aria-label="تصنيفات الأذكار">
+          <button class="cat-chip active" data-cat="morning" type="button">أذكار الصباح</button>
+          <button class="cat-chip" data-cat="evening" type="button">أذكار المساء</button>
+          <button class="cat-chip" data-cat="sleep" type="button">قبل النوم</button>
+          <button class="cat-chip" data-cat="dua" type="button">أدعية مختارة</button>
+          <button class="cat-chip" data-cat="rotating" type="button">الذكر المتكرر</button>
+          <button class="cat-chip" data-cat="favorites" type="button">المفضلة</button>
+          <button class="cat-chip" data-cat="custom" type="button">أذكاري المضافة</button>
+        </div>
+
+        <div class="section-progress">
+          <span id="adhkar-progress-label">اضغط على أي بطاقة للعد</span>
+          <button id="reset-cat-btn" class="subtle-btn" type="button">إعادة العداد</button>
+        </div>
+
+        <div id="adhkar-list"></div>
+      </section>
+
+      <!-- TAB 3: TASBIH -->
+      <section id="tab-tasbih" class="tab-panel" aria-label="المسبحة الإلكترونية">
+        <div class="tasbih-stage">
+          <select id="tasbih-select" class="tasbih-select" aria-label="اختر الذكر للتسبيح"></select>
+
+          <div class="tasbih-targets" role="group" aria-label="هدف التسبيح">
+            <button class="cat-chip active" data-tasbih-goal="33" type="button">33</button>
+            <button class="cat-chip" data-tasbih-goal="100" type="button">100</button>
+            <button class="cat-chip" data-tasbih-goal="1000" type="button">1000</button>
+            <button class="cat-chip" data-tasbih-goal="0" type="button">مفتوح</button>
+          </div>
+
+          <p id="tasbih-phrase" class="tasbih-phrase">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ</p>
+
+          <button id="tasbih-tap-btn" class="tasbih-orb-btn" type="button" aria-label="اضغط للتسبيح">
+            <svg viewBox="0 0 220 220">
+              <circle class="tasbih-orb-track" cx="110" cy="110" r="98" />
+              <circle id="tasbih-ring" class="tasbih-orb-progress" cx="110" cy="110" r="98" stroke-dasharray="615.75" stroke-dashoffset="615.75" />
+            </svg>
+            <span id="tasbih-count" class="tasbih-count">0</span>
+            <span id="tasbih-goal-label" class="tasbih-goal-label">من 33</span>
+          </button>
+
+          <div style="display:flex; gap:10px; justify-content:center;">
+            <button id="tasbih-reset-btn" class="subtle-btn" type="button">تصفير العداد</button>
+            <button id="tasbih-sound-toggle" class="subtle-btn" type="button">نقرة صوتية: مفعّلة</button>
+          </div>
+          <p id="tasbih-total-label" class="card-meta" style="margin-top:14px;">إجمالي تسبيحات الجلسة: 0</p>
+        </div>
+      </section>
+
+      <!-- TAB 4: VOICES -->
+      <section id="tab-voices" class="tab-panel" aria-label="الأصوات والنغمات">
+        <div class="adhkar-toolbar">
+          <h2 class="section-heading">الأصوات ونغمات التذكير</h2>
+          <button id="test-reminder-btn" class="subtle-btn primary" type="button">جرّب التنبيه</button>
+        </div>
+
+        <article class="card">
+          <div class="card-header-row">
+            <h3 class="card-title">صوت الصلاة على النبي ﷺ</h3>
+            <span class="card-meta">تسجيل حقيقي</span>
+          </div>
+          <p class="card-meta" style="margin:0 0 10px; line-height:1.6;">
+            آية ﴿إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ﴾ بصوت الشيخ المنشاوي — تُشغَّل مع زر «صلِّ الآن» ويمكن اختيارها كصوت التذكير.
+          </p>
+          <div id="salawat-voice-list"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header-row">
+            <h3 class="card-title">أصوات القراء والمنشدين</h3>
+            <span class="card-meta">٨ أصوات</span>
+          </div>
+          <p class="card-meta" style="margin:0 0 10px; line-height:1.6;">
+            اسمع المقطع القصير لكل صوت، واضغط «اختيار» على اللي يعجبك — هيشتغل تلقائياً مع تذكير الصلاة على النبي ﷺ كل ١٠ دقايق.
+          </p>
+          <div id="reciter-voices-list"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header-row">
+            <h3 class="card-title">النغمات الهادئة المدمجة</h3>
+            <span class="card-meta">بدون إنترنت</span>
+          </div>
+          <div id="builtin-voices-list"></div>
+
+          <div class="setting-row" style="margin-top:6px;">
+            <span class="setting-label">مستوى الصوت</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <input id="volume-slider" class="range-input" type="range" min="0" max="100" value="75" />
+              <span id="volume-val" class="card-meta" style="min-width:34px;">75%</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header-row">
+            <h3 class="card-title">أصوات الشيوخ الخاصة بك</h3>
+            <span class="card-meta">تُحفظ على جهازك فقط</span>
+          </div>
+          <p class="card-meta" style="margin:0 0 10px; line-height:1.6;">
+            أضف أي مقطع صوتي قصير (MP3 / WAV / M4A) بصوت الشيخ الذي تحبه وهو يقول «صلِّ على محمد»، وسيعمل كتذكير تلقائي داخل التطبيق.
+          </p>
+          <div id="custom-voices-list"></div>
+
+          <div class="upload-zone">
+            <input id="custom-voice-name" type="text" placeholder="مثال: الشيخ المنشاوي — صلِّ على محمد" style="width:100%; background:var(--surface); border:1px solid var(--border-strong); border-radius:10px; padding:9px 12px; font-size:0.86rem;" />
+            <label for="voice-file-input" class="subtle-btn primary" style="cursor:pointer;">اختيار ملف صوتي من الجهاز</label>
+            <input id="voice-file-input" type="file" accept="audio/*" hidden />
+            <span class="card-meta">يُحفظ محلياً داخل المتصفح — لا يتم رفعه لأي خادم.</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB 5: SETTINGS -->
+      <section id="tab-settings" class="tab-panel" aria-label="الإعدادات">
+        <h2 class="section-heading" style="margin-bottom:12px;">الإعدادات والمظهر</h2>
+
+        <!-- Themes -->
+        <article class="card">
+          <div class="card-header-row">
+            <h3 class="card-title">اختر المظهر (الثيم)</h3>
+            <span class="card-meta">4 مظاهر مريحة للعين</span>
+          </div>
+          <div class="theme-grid">
+            <button class="theme-swatch active" data-theme-pick="emerald" type="button">
+              <span class="swatch-dots">
+                <span class="swatch-dot" style="background:#0F5C4C"></span>
+                <span class="swatch-dot" style="background:#E4C886"></span>
+              </span>
+              <span class="swatch-name">زمردي كريمي</span>
+            </button>
+            <button class="theme-swatch" data-theme-pick="midnight" type="button">
+              <span class="swatch-dots">
+                <span class="swatch-dot" style="background:#162231"></span>
+                <span class="swatch-dot" style="background:#DFBC72"></span>
+              </span>
+              <span class="swatch-name">ليلي ذهبي</span>
+            </button>
+            <button class="theme-swatch" data-theme-pick="sky" type="button">
+              <span class="swatch-dots">
+                <span class="swatch-dot" style="background:#126E82"></span>
+                <span class="swatch-dot" style="background:#BCE7EE"></span>
+              </span>
+              <span class="swatch-name">نسيم سماوي</span>
+            </button>
+            <button class="theme-swatch" data-theme-pick="sand" type="button">
+              <span class="swatch-dots">
+                <span class="swatch-dot" style="background:#764D2A"></span>
+                <span class="swatch-dot" style="background:#E9CE96"></span>
+              </span>
+              <span class="swatch-name">رمال دافئة</span>
+            </button>
+          </div>
+
+          <div class="setting-row" style="margin-top:12px;">
+            <div>
+              <span class="setting-label">حجم خط الأذكار</span>
+              <span class="setting-hint">لراحة القراءة في كل الأوقات</span>
+            </div>
+            <div style="display:flex; gap:5px;">
+              <button class="subtle-btn font-size-btn" data-font="0.9" type="button">صغير</button>
+              <button class="subtle-btn font-size-btn primary" data-font="1" type="button">عادي</button>
+              <button class="subtle-btn font-size-btn" data-font="1.18" type="button">كبير</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Reminders Config -->
+        <article class="card">
+          <h3 class="card-title" style="margin-bottom:6px;">مواعيد التذكيرات</h3>
+
+          <div class="setting-row">
+            <div>
+              <span class="setting-label">تذكير الصلاة على النبي ﷺ</span>
+              <span class="setting-hint">المدة بالدقائق (1 إلى 180)</span>
+            </div>
+            <input id="salawat-minutes-input" class="num-input" type="number" min="1" max="180" value="10" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <span class="setting-label">الذكر المتكرر (المغفرة والأذكار)</span>
+              <span class="setting-hint">المدة بالدقائق</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <input id="rotating-minutes-input" class="num-input" type="number" min="1" max="60" value="1" />
+              <label class="switch">
+                <input id="rotating-enabled-toggle" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <span class="setting-label">صوت مع الذكر المتكرر</span>
+              <span class="setting-hint">يفضل إغلاقه لو المدة كل دقيقة</span>
+            </div>
+            <label class="switch">
+              <input id="rotating-sound-toggle" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label">موعد أذكار الصباح</span>
+            <input id="morning-time-input" class="time-input" type="time" value="06:00" />
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label">موعد أذكار المساء</span>
+            <input id="evening-time-input" class="time-input" type="time" value="17:00" />
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label">موعد أذكار قبل النوم</span>
+            <input id="sleep-time-input" class="time-input" type="time" value="22:30" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <span class="setting-label">وضع الهدوء التلقائي (أثناء النوم)</span>
+              <span class="setting-hint">يتوقف الصوت والتنبيه خلال هذه الفترة</span>
+            </div>
+            <label class="switch">
+              <input id="quiet-enabled-toggle" type="checkbox" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label">فترة الهدوء</span>
+            <div style="display:flex; align-items:center; gap:6px; font-size:0.8rem;">
+              <input id="quiet-start-input" class="time-input" type="time" value="23:30" />
+              <span>إلى</span>
+              <input id="quiet-end-input" class="time-input" type="time" value="05:30" />
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <span class="setting-label">إشعارات الموبايل / المتصفح</span>
+              <span id="notif-status-text" class="setting-hint">اضغط للتفعيل</span>
+            </div>
+            <button id="enable-notif-btn" class="subtle-btn primary" type="button">تفعيل الإشعارات</button>
+          </div>
+        </article>
+
+        <!-- Custom Adhkar Export / Import -->
+        <article class="card">
+          <h3 class="card-title" style="margin-bottom:6px;">إضافة الأذكار واستيرادها (JSON)</h3>
+          <p class="card-meta" style="margin:0 0 12px; line-height:1.6;">
+            تقدر تضيف أي ذكر من زر «+ إضافة ذكر» أو تحفظ نسخة احتياطية وتستورد قائمة كاملة مرة واحدة بصيغة JSON:
+          </p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="settings-add-dhikr-btn" class="subtle-btn primary" type="button">+ إضافة ذكر جديد</button>
+            <button id="export-json-btn" class="subtle-btn" type="button">تصدير أذكاري (JSON)</button>
+            <label for="import-json-input" class="subtle-btn" style="cursor:pointer;">استيراد ملف JSON</label>
+            <input id="import-json-input" type="file" accept=".json,application/json" hidden />
+          </div>
+          <pre class="json-guide">{
+  "adhkar": [
+    {
+      "category": "rotating",
+      "text": "سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ",
+      "count": 3,
+      "virtue": "فضل الذكر (اختياري)"
+    }
+  ]
+}</pre>
+          <p class="info-note">التصنيفات المتاحة: <strong>morning</strong> (صباح)، <strong>evening</strong> (مساء)، <strong>sleep</strong> (نوم)، <strong>dua</strong> (أدعية)، <strong>rotating</strong> (الذكر المتكرر).</p>
+        </article>
+
+        <!-- Native Android Background Audio Helper (visible inside APK) -->
+        <article id="android-bg-card" class="card" style="display:none;">
+          <div class="card-header-row">
+            <h3 class="card-title">تشغيل صوت الشيخ والشاشة مقفولة</h3>
+            <span class="card-meta" style="color:var(--primary); font-weight:700;">مفعّل بالأندرويد</span>
+          </div>
+          <p class="card-meta" style="margin:0 0 10px; line-height:1.65;">
+            عشان صوت الشيخ يشتغل دايماً كل 10 دقائق والموبايل مقفول من غير ما النظام يوقفه، تأكد من تفعيل الخيارين دول:
+          </p>
+          <div class="setting-row">
+            <div>
+              <span class="setting-label">إزالة تقييد البطارية</span>
+              <span id="android-battery-status" class="setting-hint">اضغط للسماح بالعمل في الخلفية</span>
+            </div>
+            <button id="android-battery-btn" class="subtle-btn primary" type="button">فتح الإعداد</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <span class="setting-label">المنبهات الدقيقة (أندرويد 12+)</span>
+              <span id="android-exact-status" class="setting-hint">لضبط التذكير على الدقيقة بالظبط</span>
+            </div>
+            <button id="android-exact-btn" class="subtle-btn" type="button">ضبط</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <span class="setting-label">إشعارات التطبيق والصوت</span>
+              <span id="android-notif-status" class="setting-hint">التأكد من السماح بالإشعارات</span>
+            </div>
+            <button id="android-notif-btn" class="subtle-btn" type="button">فتح</button>
+          </div>
+        </article>
+
+        <!-- Honest About & Zero Ads -->
+        <article class="card" style="text-align:center;">
+          <span class="no-ads-badge">بدون إعلانات 100% — لوجه الله تعالى</span>
+          <p class="card-meta" style="margin:4px 0 0; line-height:1.7;">
+            كل بياناتك وأذكارك وأصواتك محفوظة محلياً على جهازك فقط. لتثبيت التطبيق على الموبايل، افتحه من Chrome أو Safari واختر <strong>إضافة إلى الشاشة الرئيسية</strong>.
+            <br/>
+            ملاحظة: نسخة الويب تعمل بأفضل شكل أثناء فتح التطبيق أو في إشعارات المتصفح؛ لتشغيل صوت الشيخ تلقائياً والشاشة مقفولة كل 10 دقائق على أندرويد، راجع ملف <strong>README.md</strong> لتحويله إلى APK.
+          </p>
+        </article>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+      <button class="nav-item active" data-tab="home" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5 12 3l9 7.5"/>
+          <path d="M5 10v10h14V10"/>
+        </svg>
+        <span>الرئيسية</span>
+      </button>
+      <button class="nav-item" data-tab="adhkar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        <span>الأذكار</span>
+      </button>
+      <button class="nav-item" data-tab="tasbih" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="8"/>
+          <circle cx="12" cy="12" r="2.5"/>
+        </svg>
+        <span>المسبحة</span>
+      </button>
+      <button class="nav-item" data-tab="voices" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5 6 9H2v6h4l5 4V5z"/>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+          <path d="M19 5a9.5 9.5 0 0 1 0 14"/>
+        </svg>
+        <span>الأصوات</span>
+      </button>
+      <button class="nav-item" data-tab="settings" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>الإعدادات</span>
+      </button>
+    </nav>
+
+    <!-- Add / Edit Dhikr Modal -->
+    <div id="dhikr-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="dhikr-modal-title">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3 id="dhikr-modal-title" class="modal-title">إضافة ذكر أو دعاء جديد</h3>
+          <button id="close-dhikr-modal" class="icon-btn" type="button" aria-label="إغلاق">✕</button>
+        </div>
+        <form id="dhikr-form">
+          <div class="field">
+            <label for="dhikr-text-input">نص الذكر أو الدعاء</label>
+            <textarea id="dhikr-text-input" required placeholder="اكتب الذكر أو الدعاء هنا بالتشكيل أو بدونه..."></textarea>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="dhikr-cat-input">التصنيف</label>
+              <select id="dhikr-cat-input">
+                <option value="rotating">الذكر المتكرر</option>
+                <option value="morning">أذكار الصباح</option>
+                <option value="evening">أذكار المساء</option>
+                <option value="sleep">أذكار قبل النوم</option>
+                <option value="dua">أدعية مختارة</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="dhikr-count-input">عدد التكرار</label>
+              <input id="dhikr-count-input" type="number" min="1" max="1000" value="3" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="dhikr-virtue-input">فضل الذكر أو ملاحظة (اختياري)</label>
+            <input id="dhikr-virtue-input" type="text" placeholder="مثال: دعاء للوالدين / يُقال بعد الفجر" />
+          </div>
+          <button class="full-btn" type="submit">حفظ الذكر</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="./filetest.js"></script>
+</body>
+</html>
