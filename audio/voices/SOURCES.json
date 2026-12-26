@@ -2,15 +2,63 @@
   "note": "مقاطع قصيرة (٣–٨ ثوانٍ) تُستخدم كتذكير داخل التطبيق. المقاطع من تسجيلات متاحة للعامة، ومدتها مقصوصة. الاستخدام شخصي داخل التطبيق.",
   "generated": "2026-12-26",
   "clips": [
-    {"file": "01-minshawi.mp3", "reciter": "محمد صديق المنشاوي", "source": "https://everyayah.com/data/Minshawy_Murattal_128kbps/112001.mp3 + 112002.mp3", "content": "سورة الإخلاص ١-٢", "seconds": 6.0},
-    {"file": "02-dosari.mp3", "reciter": "ياسر الدوسري", "source": "https://everyayah.com/data/Yasser_Ad-Dussary_128kbps/112001.mp3 + 112002.mp3", "content": "سورة الإخلاص ١-٢", "seconds": 4.5},
-    {"file": "03-basit.mp3", "reciter": "عبد الباسط عبد الصمد", "source": "https://everyayah.com/data/Abdul_Basit_Murattal_192kbps/112001.mp3 + 112002.mp3", "content": "سورة الإخلاص ١-٢", "seconds": 6.1},
-    {"file": "04-muaiqly.mp3", "reciter": "ماهر المعيقلي", "source": "https://everyayah.com/data/MaherAlMuaiqly128kbps/112001.mp3 + 112002.mp3", "content": "سورة الإخلاص ١-٢", "seconds": 3.6},
-    {"file": "05-fares.mp3", "reciter": "فارس عباد", "source": "https://everyayah.com/data/Fares_Abbad_64kbps/112001.mp3 + 112002.mp3", "content": "سورة الإخلاص ١-٢", "seconds": 5.0},
-    {"file": "06-tobar.mp3", "reciter": "نصر الدين طوبار", "source": "https://archive.org/details/20231006_20231006_1417 (حنيني)", "content": "مقطع من إبتهال «حنيني»", "seconds": 8.0, "cut": "94.75s +8.0s"},
-    {"file": "07-naqshabandi.mp3", "reciter": "سيد النقشبندي", "source": "https://archive.org/details/naqshabandi_aqoul_omati (ألبوم إبتهالات «أقول أمتي»)", "content": "مقطع من إبتهال", "seconds": 6.7, "cut": "247.6s +6.7s"},
-    {"file": "08-sayed-saeed.mp3", "reciter": "الشيخ سيد سعيد", "source": "https://archive.org/details/20250205_20250205_1123 (سورة التحريم)", "content": "تلاوة سورة التحريم", "seconds": 5.8, "cut": "54.5s +5.8s"},
-    {"file": "09-ajamy.mp3", "reciter": "أحمد العجمي", "source": "https://everyayah.com/data/ahmed_ibn_ali_al_ajamy_128kbps/112001.mp3 + 112002.mp3", "content": "سورة الإخلاص ١-٢", "seconds": 4.5},
-    {"file": "10-abkar.mp3", "reciter": "إدريس أبكر", "source": "https://cdn.mp3quran.net/audio/idrees-abkar/r1/112.mp3", "content": "سورة الإخلاص ١-٢", "seconds": 6.2, "cut": "0.15s +6.17s"}
+    {
+      "file": "01-minshawi.mp3",
+      "reciter": "محمد صديق المنشاوي",
+      "source": "https://everyayah.com/data/Minshawy_Murattal_128kbps/112001.mp3 + 112002.mp3",
+      "content": "سورة الإخلاص ١-٢",
+      "seconds": 6.0
+    },
+    {
+      "file": "02-dosari.mp3",
+      "reciter": "ياسر الدوسري",
+      "source": "https://everyayah.com/data/Yasser_Ad-Dussary_128kbps/112001.mp3 + 112002.mp3",
+      "content": "سورة الإخلاص ١-٢",
+      "seconds": 4.5
+    },
+    {
+      "file": "03-basit.mp3",
+      "reciter": "عبد الباسط عبد الصمد",
+      "source": "https://everyayah.com/data/Abdul_Basit_Murattal_192kbps/112001.mp3 + 112002.mp3",
+      "content": "سورة الإخلاص ١-٢",
+      "seconds": 6.1
+    },
+    {
+      "file": "04-muaiqly.mp3",
+      "reciter": "ماهر المعيقلي",
+      "source": "https://everyayah.com/data/MaherAlMuaiqly128kbps/112001.mp3 + 112002.mp3",
+      "content": "سورة الإخلاص ١-٢",
+      "seconds": 3.6
+    },
+    {
+      "file": "05-fares.mp3",
+      "reciter": "فارس عباد",
+      "source": "https://everyayah.com/data/Fares_Abbad_64kbps/112001.mp3 + 112002.mp3",
+      "content": "سورة الإخلاص ١-٢",
+      "seconds": 5.0
+    },
+    {
+      "file": "08-sayed-saeed.mp3",
+      "reciter": "الشيخ سيد سعيد",
+      "source": "https://archive.org/details/20250205_20250205_1123 (سورة التحريم)",
+      "content": "تلاوة سورة التحريم",
+      "seconds": 5.8,
+      "cut": "54.5s +5.8s"
+    },
+    {
+      "file": "09-ajamy.mp3",
+      "reciter": "أحمد العجمي",
+      "source": "https://everyayah.com/data/ahmed_ibn_ali_al_ajamy_128kbps/112001.mp3 + 112002.mp3",
+      "content": "سورة الإخلاص ١-٢",
+      "seconds": 4.5
+    },
+    {
+      "file": "10-abkar.mp3",
+      "reciter": "إدريس أبكر",
+      "source": "https://cdn.mp3quran.net/audio/idrees-abkar/r1/112.mp3",
+      "content": "سورة الإخلاص ١-٢",
+      "seconds": 6.2,
+      "cut": "0.15s +6.17s"
+    }
   ]
 }

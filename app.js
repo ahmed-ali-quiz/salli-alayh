@@ -26,13 +26,16 @@ const RECITER_VOICES = [
   { id: 'rec-basit', name: 'الشيخ عبد الباسط عبد الصمد', desc: '﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ﴾ — ٦ ثوانٍ', file: 'audio/voices/03-basit.mp3' },
   { id: 'rec-muaiqly', name: 'الشيخ ماهر المعيقلي', desc: '﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ﴾ — ٤ ثوانٍ', file: 'audio/voices/04-muaiqly.mp3' },
   { id: 'rec-fares', name: 'الشيخ فارس عباد', desc: '﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ﴾ — ٥ ثوانٍ', file: 'audio/voices/05-fares.mp3' },
-  { id: 'rec-tobar', name: 'الشيخ نصر الدين طوبار', desc: 'من إبتهال «حنيني» — ٨ ثوانٍ', file: 'audio/voices/06-tobar.mp3' },
-  { id: 'rec-naqshabandi', name: 'الشيخ سيد النقشبندي', desc: 'من إبتهالاته — ٧ ثوانٍ', file: 'audio/voices/07-naqshabandi.mp3' },
   { id: 'rec-sayed-saeed', name: 'الشيخ سيد سعيد', desc: 'تلاوة سورة التحريم — ٦ ثوانٍ', file: 'audio/voices/08-sayed-saeed.mp3' },
   { id: 'rec-ajamy', name: 'الشيخ أحمد العجمي', desc: '﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ﴾ — ٥ ثوانٍ', file: 'audio/voices/09-ajamy.mp3' },
   { id: 'rec-abkar', name: 'الشيخ إدريس أبكر', desc: '﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ﴾ — ٦ ثوانٍ', file: 'audio/voices/10-abkar.mp3' }
 ];
 const ALL_NAMED_VOICES = RECITER_VOICES.concat(BUILTIN_VOICES);
+
+/* أي أذكار لها تسجيل صوتي فعلي لكل صوت (تُحدَّث مع إضافة الملفات في audio/dhikr/<voiceId>/) */
+const DHIKR_AUDIO_INDEX = {
+  'rec-minshawi': ['morn-1', 'eve-1', 'morn-2', 'dua-2', 'dua-6']
+};
 
 /* مشغّل ملفات صوتية واحد (يوقف اللي قبله) */
 let voiceAudioEl = null;
@@ -55,7 +58,8 @@ function playAudioFile(src) {
 function dhikrAudioSrc(item) {
   if (!item) return null;
   if (item.audio) return item.audio;
-  if (state.dhikrVoice) return `audio/dhikr/${state.dhikrVoice}/${item.id}.mp3`;
+  const available = state.dhikrVoice ? DHIKR_AUDIO_INDEX[state.dhikrVoice] : null;
+  if (available && available.includes(item.id)) return `audio/dhikr/${state.dhikrVoice}/${item.id}.mp3`;
   return null;
 }
 
@@ -271,8 +275,8 @@ function defaultState() {
     quietEnabled: true,
     quietStart: '23:30',
     quietEnd: '05:30',
-    selectedVoiceId: 'chime-dew',
-    dhikrVoice: null, // مجلد أصوات الأذكار بعد ما تُضاف (مثال: 'rec-minshawi')
+    selectedVoiceId: 'rec-minshawi',
+    dhikrVoice: 'rec-minshawi', // مجلد أصوات الأذكار (audio/dhikr/<voiceId>/)
     volume: 0.75,
     tasbihSound: true,
     tasbihGoal: 33,
@@ -631,7 +635,7 @@ function updateStatsUI() {
 function updateActiveVoiceChip() {
   const custom = customVoices.find((v) => v.id === state.selectedVoiceId);
   const named = ALL_NAMED_VOICES.find((v) => v.id === state.selectedVoiceId);
-  const label = custom ? custom.name : (named ? named.name : 'نغمة ندى هادئة');
+  const label = custom ? custom.name : (named ? named.name : 'الشيخ محمد صديق المنشاوي');
   document.getElementById('active-voice-label').textContent = label;
 }
 
@@ -1237,7 +1241,7 @@ function bindEvents() {
       if (window.AndroidBridge && typeof window.AndroidBridge.deleteCustomAudio === 'function') {
         try { window.AndroidBridge.deleteCustomAudio(id); } catch {}
       }
-      if (state.selectedVoiceId === id) state.selectedVoiceId = 'chime-dew';
+      if (state.selectedVoiceId === id) state.selectedVoiceId = 'rec-minshawi';
       customVoices = customVoices.filter((v) => v.id !== id);
       saveState();
       renderVoices();
