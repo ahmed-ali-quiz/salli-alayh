@@ -1,0 +1,17 @@
+{
+  "name": "صلِّ عليه ﷺ — ذكر وسكينة",
+  "short_name": "صلِّ عليه",
+  "description": "تطبيق هادئ وبدون إعلانات للتذكير بالصلاة على النبي محمد ﷺ والأذكار اليومية وأدعية الصباح والمساء والنوم.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F5C4C",
+  "theme_color": "#0F5C4C",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
