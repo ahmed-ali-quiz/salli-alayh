@@ -19,6 +19,46 @@ const BUILTIN_VOICES = [
   { id: 'tts-ar', name: 'نطق «صلِّ على محمد» (صوت الجهاز)', desc: 'يستخدم صوت القارئ العربي المتاح على جهازك' }
 ];
 
+/* أصوات القراء والمنشدين — مقاطع قصيرة (٣–٨ ثوانٍ) تُشغَّل مع التذكير */
+const RECITER_VOICES = [
+  { id: 'rec-minshawi', name: 'الشيخ محمد صديق المنشاوي', desc: '﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ﴾ — ٦ ثوانٍ', file: 'audio/voices/01-minshawi.mp3' },
+  { id: 'rec-dosari', name: 'الشيخ ياسر الدوسري', desc: '﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ﴾ — ٤ ثوانٍ', file: 'audio/voices/02-dosari.mp3' },
+  { id: 'rec-basit', name: 'الشيخ عبد الباسط عبد الصمد', desc: '﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ﴾ — ٦ ثوانٍ', file: 'audio/voices/03-basit.mp3' },
+  { id: 'rec-muaiqly', name: 'الشيخ ماهر المعيقلي', desc: '﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ﴾ — ٤ ثوانٍ', file: 'audio/voices/04-muaiqly.mp3' },
+  { id: 'rec-fares', name: 'الشيخ فارس عباد', desc: '﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ﴾ — ٥ ثوانٍ', file: 'audio/voices/05-fares.mp3' },
+  { id: 'rec-tobar', name: 'الشيخ نصر الدين طوبار', desc: 'من إبتهال «حنيني» — ٨ ثوانٍ', file: 'audio/voices/06-tobar.mp3' },
+  { id: 'rec-naqshabandi', name: 'الشيخ سيد النقشبندي', desc: 'من إبتهالاته — ٧ ثوانٍ', file: 'audio/voices/07-naqshabandi.mp3' },
+  { id: 'rec-sayed-saeed', name: 'الشيخ سيد سعيد', desc: 'تلاوة سورة التحريم — ٦ ثوانٍ', file: 'audio/voices/08-sayed-saeed.mp3' },
+  { id: 'rec-ajamy', name: 'الشيخ أحمد العجمي', desc: '﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ﴾ — ٥ ثوانٍ', file: 'audio/voices/09-ajamy.mp3' },
+  { id: 'rec-abkar', name: 'الشيخ إدريس أبكر', desc: '﴿قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ﴾ — ٦ ثوانٍ', file: 'audio/voices/10-abkar.mp3' }
+];
+const ALL_NAMED_VOICES = RECITER_VOICES.concat(BUILTIN_VOICES);
+
+/* مشغّل ملفات صوتية واحد (يوقف اللي قبله) */
+let voiceAudioEl = null;
+function playAudioFile(src) {
+  if (voiceAudioEl) {
+    try { voiceAudioEl.pause(); } catch (err) {}
+    voiceAudioEl = null;
+  }
+  if (!src) return null;
+  const audio = new Audio(src);
+  audio.volume = state.volume;
+  voiceAudioEl = audio;
+  audio.onended = () => { if (voiceAudioEl === audio) voiceAudioEl = null; };
+  audio.onerror = () => showToast('ملف الصوت غير متاح', 'اتأكد إن ملفات الأصوات اترفعت مع التطبيق.');
+  audio.play().catch(() => showToast('تنبيه صوتي', 'اضغط على الصفحة مرة أولاً للسماح بتشغيل الصوت.'));
+  return audio;
+}
+
+/* مسار صوت الذكر: من حقل audio في بيانات الذكر، أو من مجلد الصوت المختار */
+function dhikrAudioSrc(item) {
+  if (!item) return null;
+  if (item.audio) return item.audio;
+  if (state.dhikrVoice) return `audio/dhikr/${state.dhikrVoice}/${item.id}.mp3`;
+  return null;
+}
+
 const FALLBACK_ADHKAR = [
   {
     id: 'rot-1',
@@ -232,6 +272,7 @@ function defaultState() {
     quietStart: '23:30',
     quietEnd: '05:30',
     selectedVoiceId: 'chime-dew',
+    dhikrVoice: null, // مجلد أصوات الأذكار بعد ما تُضاف (مثال: 'rec-minshawi')
     volume: 0.75,
     tasbihSound: true,
     tasbihGoal: 33,
@@ -415,6 +456,11 @@ function playTapTick() {
 }
 
 function playVoiceById(voiceId) {
+  const reciter = RECITER_VOICES.find((v) => v.id === voiceId);
+  if (reciter) {
+    playAudioFile(reciter.file);
+    return;
+  }
   const custom = customVoices.find((v) => v.id === voiceId);
   if (custom && custom.blob) {
     const url = URL.createObjectURL(custom.blob);
@@ -584,8 +630,8 @@ function updateStatsUI() {
 
 function updateActiveVoiceChip() {
   const custom = customVoices.find((v) => v.id === state.selectedVoiceId);
-  const builtin = BUILTIN_VOICES.find((v) => v.id === state.selectedVoiceId);
-  const label = custom ? custom.name : (builtin ? builtin.name : 'نغمة ندى هادئة');
+  const named = ALL_NAMED_VOICES.find((v) => v.id === state.selectedVoiceId);
+  const label = custom ? custom.name : (named ? named.name : 'نغمة ندى هادئة');
   document.getElementById('active-voice-label').textContent = label;
 }
 
@@ -759,6 +805,7 @@ function renderAdhkarList() {
               ${isFav ? '★' : '☆'}
             </button>
             <button class="mini-icon-btn" data-action="copy" title="نسخ" aria-label="نسخ النص" type="button">⧉</button>
+            ${dhikrAudioSrc(item) ? `<button class="mini-icon-btn" data-action="play-audio" title="سماع الذكر" aria-label="سماع الذكر" type="button">♪</button>` : ''}
             ${isCustom ? '<button class="mini-icon-btn danger" data-action="delete" title="حذف" aria-label="حذف الذكر" type="button">✕</button>' : ''}
           </div>
         </div>
@@ -781,6 +828,16 @@ function handleDhikrAction(id, action) {
     }
     saveState();
     renderAdhkarList();
+    return;
+  }
+
+  if (action === 'play-audio') {
+    const src = dhikrAudioSrc(item);
+    if (!src) {
+      showToast('لا يوجد تسجيل بعد', 'لسه ما اتضافتش تسجيلات صوتية للأذكار.');
+      return;
+    }
+    playAudioFile(src);
     return;
   }
 
@@ -855,6 +912,22 @@ function updateTasbihUI() {
 
 /* ---------- Voices Rendering ---------- */
 function renderVoices() {
+  const reciterEl = document.getElementById('reciter-voices-list');
+  if (reciterEl) {
+    reciterEl.innerHTML = RECITER_VOICES.map((v) => `
+    <div class="voice-item ${state.selectedVoiceId === v.id ? 'selected' : ''}">
+      <div class="voice-info" data-pick-voice="${v.id}">
+        <p class="voice-name">${escapeHtml(v.name)}</p>
+        <p class="voice-desc">${escapeHtml(v.desc)}</p>
+      </div>
+      <div class="voice-btns">
+        <button class="subtle-btn" data-preview-voice="${v.id}" type="button">سماع</button>
+        <button class="subtle-btn ${state.selectedVoiceId === v.id ? 'primary' : ''}" data-pick-voice="${v.id}" type="button">${state.selectedVoiceId === v.id ? 'مُختار ✓' : 'اختيار'}</button>
+      </div>
+    </div>
+  `).join('');
+  }
+
   const builtinEl = document.getElementById('builtin-voices-list');
   builtinEl.innerHTML = BUILTIN_VOICES.map((v) => `
     <div class="voice-item ${state.selectedVoiceId === v.id ? 'selected' : ''}">
@@ -1079,7 +1152,8 @@ function bindEvents() {
       category,
       text,
       count,
-      virtue
+      virtue,
+      audio: null
     };
     state.customAdhkar.unshift(newItem);
     saveState();
